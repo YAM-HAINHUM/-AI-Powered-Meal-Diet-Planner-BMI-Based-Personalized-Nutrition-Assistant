@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Meal Planner{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-4xl font-bold text-dark-grey mb-8">Meal Planner</h1>
+    <div class="bg-off-white p-6 rounded-lg shadow-md">
+        <h2 class="text-2xl font-semibold mb-4">Plan Your Meals</h2>
+        <div id="meal-plan">
+            <p>Loading meal plan...</p>
+        </div>
+        <button id="generate-plan" class="mt-4 bg-sage-green text-white px-4 py-2 rounded hover:bg-sage-green-dark">Generate New Plan</button>
+    </div>
+</div>
+<script>
+    // Simple script to load meal plan
+    document.getElementById('generate-plan').addEventListener('click', () => {
+        document.getElementById('meal-plan').innerHTML = '<p>Monday: Oatmeal<br>Tuesday: Salad<br>Wednesday: Pasta<br>Thursday: Chicken<br>Friday: Fish<br>Saturday: Pizza<br>Sunday: Rest</p>';
+    });
+</script>
+{% endblock %}

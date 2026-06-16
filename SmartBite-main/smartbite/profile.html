@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-4xl font-bold text-dark-grey mb-8">Your Profile</h1>
+    <div class="bg-off-white p-6 rounded-lg shadow-md">
+        <h2 class="text-2xl font-semibold mb-4">Personal Information</h2>
+        <form>
+            <div class="mb-4">
+                <label class="block text-dark-grey mb-2">Name</label>
+                <input type="text" class="w-full p-2 border border-gray-300 rounded" placeholder="Your Name">
+            </div>
+            <div class="mb-4">
+                <label class="block text-dark-grey mb-2">Age</label>
+                <input type="number" class="w-full p-2 border border-gray-300 rounded" placeholder="Your Age">
+            </div>
+            <div class="mb-4">
+                <label class="block text-dark-grey mb-2">Height (cm)</label>
+                <input type="number" class="w-full p-2 border border-gray-300 rounded" placeholder="Your Height">
+            </div>
+            <div class="mb-4">
+                <label class="block text-dark-grey mb-2">Weight (kg)</label>
+                <input type="number" class="w-full p-2 border border-gray-300 rounded" placeholder="Your Weight">
+            </div>
+            <button type="submit" class="bg-sage-green text-white px-4 py-2 rounded hover:bg-sage-green-dark">Save Profile</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

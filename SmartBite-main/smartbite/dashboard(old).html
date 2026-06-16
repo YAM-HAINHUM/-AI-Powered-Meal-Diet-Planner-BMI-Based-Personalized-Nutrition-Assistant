@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBite - Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif; 
+            --color-sage-green: #8FBC8F;
+            --color-beige: #F5F5DC;
+            --color-off-white: #FCFCF4;
+            --color-dark-grey: #36454F;
+            --color-darker-sage-green: #7B9F7B;
+            --color-dark-beige: #E0D8C4;
+        }
+        .bg-sage-green { background-color: var(--color-sage-green); }
+        .bg-beige { background-color: var(--color-beige); }
+        .bg-off-white { background-color: var(--color-off-white); }
+        .bg-dark-beige { background-color: var(--color-dark-beige); }
+        .text-dark-grey { color: var(--color-dark-grey); }
+        .text-sage-green { color: var(--color-sage-green); }
+        .border-sage-green { border-color: var(--color-sage-green); }
+        .hover\:bg-sage-green-dark:hover { background-color: var(--color-darker-sage-green); }
+
+        .card {
+            background-color: var(--color-off-white);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* BiteBot and Diet Profile Icon Button Styling */
+        .header-icon-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            transition: background-color 0.3s ease;
+        }
+        .header-icon-btn:hover {
+            background-color: rgba(143, 188, 143, 0.2);
+        }
+
+        .shopping-item-label {
+            position: relative;
+            cursor: pointer;
+            padding-left: 1.75rem;
+        }
+        .shopping-item-label input[type="checkbox"] {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1.25rem;
+            height: 1.25rem;
+            appearance: none;
+            border: 2px solid var(--color-sage-green);
+            border-radius: 0.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .shopping-item-label input[type="checkbox"]:checked {
+            background-color: var(--color-sage-green);
+            border-color: var(--color-sage-green);
+        }
+        .shopping-item-label input[type="checkbox"]:checked::after {
+            content: '✓';
+            color: var(--color-off-white);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1rem;
+        }
+        .shopping-item-label input[type="checkbox"]:checked + span {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+        .activity-item {
+            position: relative;
+            cursor: pointer;
+            padding-right: 2rem;
+            transition: color 0.2s;
+        }
+        .activity-item:hover {
+            color: #6b7280; /* Light gray on hover */
+        }
+        .activity-item .delete-btn {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #ef4444; /* Red color for delete */
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+        .activity-item:hover .delete-btn {
+            display: inline;
+        }
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid white;
+            width: 1rem;
+            height: 1rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-beige text-dark-grey min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="bg-off-white shadow-md py-4 sticky top-0 z-50 rounded-b-lg">
+        <div class="container mx-auto px-4 flex justify-between items-center relative">
+            <div class="flex items-center space-x-4">
+                <!-- BiteBot Icon Button with Title for hover text -->
+                <button id="bitebot-icon-btn" class="header-icon-btn text-sage-green focus:outline-none" title="BiteBot: Get Recipe Ideas!">
+                    <!-- Food-related SVG Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="currentColor" class="p-1 rounded-full border border-sage-green">
+                        <path d="M21 4H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5.83l-1.42 1.42A1 1 0 0 0 8 20h8a1 1 0 0 0 .59-.18L16.17 18H21a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zm-9 6H9V7h3v3zm6 0h-3V7h3v3zM6 13h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1z"/>
+                    </svg>
+                </button>
+                <!-- NEW: Diet Profile Icon Button -->
+                <button id="diet-profile-btn" class="header-icon-btn text-sage-green focus:outline-none" title="Set Your Diet Profile">
+                    <!-- User/Person SVG Icon from Lucide-React -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="p-1 rounded-full border border-sage-green">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                </button>
+                <div class="flex flex-col md:flex-row items-baseline">
+                    <span class="text-3xl font-bold text-sage-green mr-2">SmartBite</span>
+                    <span class="text-lg font-medium text-dark-grey">Dashboard</span>
+                </div>
+            </div>
+
+            <!-- User Info and Logout Button -->
+            <div class="flex items-center space-x-4">
+                <div id="user-display" class="hidden md:block text-sm text-dark-grey">
+                    <!-- User ID will be inserted here by JS -->
+                </div>
+                <button id="logout-btn" class="bg-sage-green text-white px-6 py-2 rounded-full hover:bg-sage-green-dark transition-colors duration-300 shadow-md">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-grow container mx-auto p-4 md:p-8">
+        <!-- Health Tracker Section (Upper) -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-bold text-dark-grey mb-4">Your Health Tracker</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card: Daily Calorie Intake -->
+                <div class="card p-6 flex flex-col justify-between">
+                    <h3 class="text-xl font-semibold mb-4 text-sage-green">Daily Calorie Intake</h3>
+                    <div class="flex items-center justify-between mb-4">
+                        <p class="text-4xl font-bold text-dark-grey" id="calorie-count">2100</p>
+                        <p class="text-sm text-dark-grey">/ <span id="calorie-goal">2500</span> kcal</p>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="calorie-bar" class="bg-sage-green h-2.5 rounded-full" style="width: 84%"></div>
+                    </div>
+                </div>
+
+                <!-- Card: Macronutrient Breakdown (Now with a dynamic canvas) -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-sage-green">Macronutrient Breakdown</h3>
+                    <div class="flex flex-col items-center justify-center">
+                        <div class="w-36 h-36 relative">
+                            <canvas id="macro-pie-chart" class="w-full h-full"></canvas>
+                        </div>
+                        <div class="flex justify-between text-sm mt-4 w-full">
+                            <span class="font-medium text-dark-grey">Carbs: <span id="carbs-value">50</span>%</span>
+                            <span class="font-medium text-dark-grey">Protein: <span id="protein-value">30</span>%</span>
+                            <span class="font-medium text-dark-grey">Fat: <span id="fat-value">20</span>%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Activity Log -->
+                <div class="card p-6 col-span-1">
+                    <h3 class="text-xl font-semibold mb-4 text-sage-green">Activity Log</h3>
+                    <ul id="activity-log" class="space-y-2 text-left text-sm h-36 overflow-y-auto">
+                        <!-- Activity log items will be dynamically added here -->
+                    </ul>
+                    <div class="mt-4 flex items-center space-x-2">
+                        <input type="text" id="new-activity-input" placeholder="Log new activity..." class="input-field flex-grow px-3 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sage-green">
+                        <button id="add-activity-btn" class="bg-sage-green text-white px-4 py-2 rounded-full text-lg shadow-md hover:bg-sage-green-dark transition-colors duration-300">+</button>
+                    </div>
+                </div>
+
+                <!-- New Card: Meal Planner -->
+                <div class="card p-6 col-span-1">
+                    <h3 class="text-xl font-semibold mb-4 text-sage-green">Meal Planner</h3>
+                    <ul id="meal-planner-list" class="space-y-2 text-left text-sm h-36 overflow-y-auto">
+                        <!-- Meal items will be dynamically added here -->
+                    </ul>
+                    <div class="mt-4 flex items-center justify-between">
+                        <button id="generate-meal-plan-btn" class="bg-sage-green text-white px-4 py-2 rounded-full text-sm shadow-md hover:bg-sage-green-dark transition-colors duration-300 flex items-center justify-center">
+                            <span id="generate-meal-plan-text">Generate New Plan</span>
+                            <div id="generate-meal-plan-spinner" class="spinner ml-2 hidden"></div>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Grocery Optimiser Section (Lower) -->
+        <section>
+            <h2 class="text-2xl font-bold text-dark-grey mb-4">Your Grocery Optimiser</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                <!-- Card: Pantry/Inventory -->
+                <div class="card p-6 col-span-1">
+                    <h3 class="text-xl font-semibold mb-4 text-sage-green">Pantry & Inventory</h3>
+                    <ul id="pantry-list" class="flex flex-wrap gap-2 text-sm h-36 overflow-y-auto">
+                        <!-- Pantry items will be dynamically added here -->
+                    </ul>
+                    <div class="mt-4 flex items-center space-x-2">
+                        <input type="text" id="new-pantry-input" placeholder="Add an item to pantry..." class="input-field flex-grow px-3 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sage-green">
+                        <button id="add-pantry-btn" class="bg-sage-green text-white px-4 py-2 rounded-full text-lg shadow-md hover:bg-sage-green-dark transition-colors duration-300">+</button>
+                    </div>
+                </div>
+
+                <!-- Card: Shopping List -->
+                <div class="card p-6 col-span-1">
+                    <h3 class="text-xl font-semibold mb-4 text-sage-green">My Shopping List</h3>
+                    <ul id="shopping-list" class="list-disc list-inside space-y-2 text-left text-sm h-36 overflow-y-auto">
+                        <!-- Shopping list items with checkboxes will be dynamically added here -->
+                    </ul>
+                    <div class="mt-4 flex justify-between items-center">
+                        <div class="flex items-center space-x-2 w-full">
+                            <input type="text" id="new-item-input" placeholder="Add a new ingredient..." class="input-field flex-grow px-3 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sage-green">
+                            <button id="add-item-btn" class="bg-sage-green text-white px-4 py-2 rounded-full text-lg shadow-md hover:bg-sage-green-dark transition-colors duration-300">+</button>
+                        </div>
+                        <button id="clear-checked-btn" class="ml-4 bg-dark-beige text-dark-grey px-4 py-2 rounded-full text-sm shadow-md hover:bg-gray-400 transition-colors duration-300">
+                            Clear Checked
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="bg-dark-grey text-off-white py-6 mt-auto rounded-t-lg">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2023 SmartBite. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Custom Modal for General Messages -->
+    <div id="custom-modal" class="fixed inset-0 bg-dark-grey bg-opacity-75 flex items-center justify-center hidden z-50">
+        <div class="bg-off-white p-6 rounded-lg shadow-xl text-center max-w-sm mx-auto">
+            <p id="modal-message" class="text-dark-grey text-lg mb-4"></p>
+            <button id="modal-close-button" class="bg-sage-green text-white px-4 py-2 rounded-full hover:bg-sage-green-dark transition-colors duration-300">OK</button>
+        </div>
+    </div>
+    
+    <script type="module">
+        // Firebase imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, onSnapshot, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Firebase variables (provided by Canvas environment)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        let db, auth;
+        let userId;
+
+        // Function to navigate to another Canvas immersive
+        function navigateToImmersive(immersiveId) {
+            window.parent.postMessage({ type: 'navigate', destination: immersiveId }, '*');
+        }
+
+        // Custom Modal Functions
+        function showCustomModal(message) {
+            const customModal = document.getElementById('custom-modal');
+            const modalMessage = document.getElementById('modal-message');
+            modalMessage.textContent = message;
+            customModal.classList.remove('hidden');
+        }
+
+        document.getElementById('modal-close-button').addEventListener('click', () => {
+            document.getElementById('custom-modal').classList.add('hidden');
+        });
+
+        // Initialize Firebase if config is available
+        if (Object.keys(firebaseConfig).length > 0) {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+            if (initialAuthToken) {
+                signInWithCustomToken(auth, initialAuthToken).catch(error => {
+                    console.error("Error signing in with custom token:", error);
+                    signInAnonymously(auth);
+                });
+            } else {
+                signInAnonymously(auth);
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    console.log("User signed in:", user.uid);
+                    userId = user.uid;
+                    document.getElementById('user-display').textContent = `User ID: ${userId}`;
+                    document.getElementById('user-display').classList.remove('hidden');
+                    
+                    // --- Firestore Setup & Real-time Listeners ---
+                    const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/data/smartbite-data`);
+                    const docSnap = await getDoc(userDocRef);
+
+                    if (!docSnap.exists()) {
+                        console.log("No data found for user, creating initial data.");
+                        await setDoc(userDocRef, {
+                            healthData: { 
+                                calories: 2100, 
+                                goal: 2500, 
+                                macros: { carbs: 50, protein: 30, fat: 20 }, 
+                                activityLog: [
+                                    "30 min run", 
+                                    "15 min yoga",
+                                    "45 min weightlifting"
+                                ] 
+                            },
+                            groceryData: { 
+                                shoppingList: [
+                                    "milk", 
+                                    "eggs", 
+                                    "bread", 
+                                    "cheese",
+                                    "chicken breasts",
+                                    "spinach"
+                                ], 
+                                pantry: [
+                                    "rice", 
+                                    "pasta", 
+                                    "canned tomatoes", 
+                                    "olive oil",
+                                    "garlic",
+                                    "onion"
+                                ] 
+                            },
+                            mealPlanner: [
+                                { day: "Monday", meal: "Grilled Chicken with Roasted Vegetables" },
+                                { day: "Tuesday", meal: "Lentil Soup" },
+                                { day: "Wednesday", meal: "Pasta with Pesto" },
+                                { day: "Thursday", meal: "Beef Stir-fry" },
+                                { day: "Friday", meal: "Fish Tacos" },
+                                { day: "Saturday", meal: "Homemade Pizza" },
+                                { day: "Sunday", meal: "Roast Beef with Potatoes" }
+                            ],
+                            dietProfile: {
+                                preferences: "Balanced diet",
+                                restrictions: "None"
+                            }
+                        });
+                    }
+
+                    // Set up a real-time listener for the user's data
+                    onSnapshot(userDocRef, (doc) => {
+                        if (doc.exists()) {
+                            const data = doc.data();
+                            console.log("Received real-time data:", data);
+                            updateDashboardUI(data);
+                        } else {
+                            console.log("No such document!");
+                            // You might want to handle this case, maybe redirect to setup or show an empty state.
+                        }
+                    }, (error) => {
+                        console.error("Error listening to user data:", error);
+                        showCustomModal("Failed to fetch user data. Please try again later.");
+                    });
+
+                } else {
+                    console.log("User is signed out or not logged in. Redirecting to sign-in.");
+                    navigateToImmersive('smartbite-signin-page'); // Redirect to the main sign-in page
+                }
+            });
+        } else {
+            console.warn("Firebase config not found. Dashboard will not function correctly.");
+            document.getElementById('logout-btn').disabled = true;
+            document.getElementById('logout-btn').textContent = "Auth Disabled";
+            document.getElementById('logout-btn').classList.add('opacity-50', 'cursor-not-allowed');
+            showCustomModal("Firebase is not configured. Some dashboard features are disabled.");
+        }
+
+        // Function to draw a dynamic pie chart on a canvas
+        function drawMacroPieChart(macros) {
+            const canvas = document.getElementById('macro-pie-chart');
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width = canvas.height = 144; // w-36 h-36 in tailwind
+            const center = size / 2;
+            const radius = size / 2 - 5; // -5 for a small border
+            let startAngle = 0;
+            
+            const colors = {
+                carbs: '#fcd34d', // Tailwind yellow-400
+                protein: '#34d399', // Tailwind green-500
+                fat: '#3b82f6', // Tailwind blue-500
+            };
+
+            // Calculate total percentage to make sure it's 100
+            const total = macros.carbs + macros.protein + macros.fat;
+
+            for (const macro in macros) {
+                const percentage = macros[macro] / total;
+                const endAngle = startAngle + (percentage * 2 * Math.PI);
+                
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = colors[macro];
+                ctx.fill();
+
+                startAngle = endAngle;
+            }
+        }
+
+        // Function to update the UI with data from Firestore
+        function updateDashboardUI(data) {
+            // Update Health Metrics
+            document.getElementById('calorie-count').textContent = data.healthData.calories;
+            document.getElementById('calorie-goal').textContent = data.healthData.goal;
+            const caloriePercentage = (data.healthData.calories / data.healthData.goal) * 100;
+            document.getElementById('calorie-bar').style.width = `${Math.min(caloriePercentage, 100)}%`;
+
+            document.getElementById('carbs-value').textContent = data.healthData.macros.carbs;
+            document.getElementById('protein-value').textContent = data.healthData.macros.protein;
+            document.getElementById('fat-value').textContent = data.healthData.macros.fat;
+            
+            // Draw the dynamic pie chart
+            drawMacroPieChart(data.healthData.macros);
+
+            // Update Shopping List with checkboxes
+            const shoppingListUl = document.getElementById('shopping-list');
+            shoppingListUl.innerHTML = '';
+            data.groceryData.shoppingList.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center';
+                li.innerHTML = `
+                    <label class="shopping-item-label flex items-center w-full">
+                        <input type="checkbox" data-item="${item}">
+                        <span class="ml-4 text-dark-grey">${item}</span>
+                    </label>
+                `;
+                shoppingListUl.appendChild(li);
+            });
+            
+            // Update Pantry List
+            const pantryListUl = document.getElementById('pantry-list');
+            pantryListUl.innerHTML = '';
+            data.groceryData.pantry.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'bg-dark-beige text-dark-grey text-sm px-3 py-1 rounded-full';
+                li.textContent = item;
+                pantryListUl.appendChild(li);
+            });
+            
+            // Update Activity Log
+            const activityLogUl = document.getElementById('activity-log');
+            activityLogUl.innerHTML = '';
+            data.healthData.activityLog.forEach(activity => {
+                const li = document.createElement('li');
+                li.className = 'activity-item text-dark-grey relative';
+                li.innerHTML = `
+                    <span>${activity}</span>
+                    <button class="delete-btn" data-activity="${activity}">×</button>
+                `;
+                activityLogUl.appendChild(li);
+            });
+
+            // Update Meal Planner
+            const mealPlannerUl = document.getElementById('meal-planner-list');
+            mealPlannerUl.innerHTML = '';
+            data.mealPlanner.forEach(mealEntry => {
+                const li = document.createElement('li');
+                li.className = 'text-dark-grey';
+                li.textContent = `${mealEntry.day}: ${mealEntry.meal}`;
+                mealPlannerUl.appendChild(li);
+            });
+        }
+
+        // Function to call the Gemini API with exponential backoff
+        async function fetchWithExponentialBackoff(url, options, retries = 3, delay = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (response.status === 429 && retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithExponentialBackoff(url, options, retries - 1, delay * 2);
+                }
+                return response;
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithExponentialBackoff(url, options, retries - 1, delay * 2);
+                }
+                throw error;
+            }
+        }
+
+        // --- Event Listeners for Dashboard Interaction ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Logout button
+            document.getElementById('logout-btn').addEventListener('click', async () => {
+                try {
+                    await signOut(auth);
+                    console.log("User signed out. Redirecting...");
+                } catch (error) {
+                    console.error("Error signing out:", error);
+                    showCustomModal("An error occurred during logout. Please try again.");
+                }
+            });
+
+            // BiteBot button
+            document.getElementById('bitebot-icon-btn').addEventListener('click', () => {
+                // Navigate to the BiteBot page (this immersive is not yet created)
+                navigateToImmersive('smartbite-bitebot');
+            });
+
+            // NEW: Diet Profile button
+            document.getElementById('diet-profile-btn').addEventListener('click', () => {
+                navigateToImmersive('smartbite-diet-profile');
+            });
+
+            // Add Shopping List Item
+            document.getElementById('add-item-btn').addEventListener('click', async () => {
+                const newItemInput = document.getElementById('new-item-input');
+                const newItem = newItemInput.value.trim();
+                if (newItem && userId) {
+                    const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/data/smartbite-data`);
+                    const docSnap = await getDoc(userDocRef);
+                    if (docSnap.exists()) {
+                        const currentList = docSnap.data().groceryData.shoppingList;
+                        await updateDoc(userDocRef, {
+                            'groceryData.shoppingList': [...currentList, newItem]
+                        });
+                        newItemInput.value = ''; // Clear input
+                    }
+                }
+            });
+
+            // Add Pantry Item
+            document.getElementById('add-pantry-btn').addEventListener('click', async () => {
+                const newPantryInput = document.getElementById('new-pantry-input');
+                const newItem = newPantryInput.value.trim();
+                if (newItem && userId) {
+                    const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/data/smartbite-data`);
+                    const docSnap = await getDoc(userDocRef);
+                    if (docSnap.exists()) {
+                        const currentPantry = docSnap.data().groceryData.pantry;
+                        await updateDoc(userDocRef, {
+                            'groceryData.pantry': [...currentPantry, newItem]
+                        });
+                        newPantryInput.value = ''; // Clear input
+                    }
+                }
+            });
+            
+            // Move item from shopping list to pantry (using event delegation on checkbox)
+            document.getElementById('shopping-list').addEventListener('change', async (e) => {
+                if (e.target.type === 'checkbox' && e.target.checked && userId) {
+                    const itemToMove = e.target.getAttribute('data-item');
+                    const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/data/smartbite-data`);
+                    const docSnap = await getDoc(userDocRef);
+                    if (docSnap.exists()) {
+                        const currentData = docSnap.data().groceryData;
+                        const updatedShoppingList = currentData.shoppingList.filter(item => item !== itemToMove);
+                        const updatedPantry = [...currentData.pantry, itemToMove];
+                        
+                        await updateDoc(userDocRef, {
+                            'groceryData.shoppingList': updatedShoppingList,
+                            'groceryData.pantry': updatedPantry
+                        });
+                    }
+                }
+            });
+
+            // Clear checked shopping list items
+            document.getElementById('clear-checked-btn').addEventListener('click', async () => {
+                if (userId) {
+                    const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/data/smartbite-data`);
+                    const docSnap = await getDoc(userDocRef);
+                    if (docSnap.exists()) {
+                        const shoppingListUl = document.getElementById('shopping-list');
+                        const checkedItems = Array.from(shoppingListUl.querySelectorAll('input[type="checkbox"]:checked'));
+                        const itemsToRemove = checkedItems.map(checkbox => checkbox.getAttribute('data-item'));
+                        
+                        const currentList = docSnap.data().groceryData.shoppingList;
+                        const updatedList = currentList.filter(item => !itemsToRemove.includes(item));
+                        
+                        await updateDoc(userDocRef, {
+                            'groceryData.shoppingList': updatedList
+                        });
+                    }
+                }
+            });
+            
+            // Add Activity Log Item
+            document.getElementById('add-activity-btn').addEventListener('click', async () => {
+                const newActivityInput = document.getElementById('new-activity-input');
+                const newActivity = newActivityInput.value.trim();
+                if (newActivity && userId) {
+                    const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/data/smartbite-data`);
+                    const docSnap = await getDoc(userDocRef);
+                    if (docSnap.exists()) {
+                        const currentLog = docSnap.data().healthData.activityLog;
+                        await updateDoc(userDocRef, {
+                            'healthData.activityLog': [...currentLog, newActivity]
+                        });
+                        newActivityInput.value = '';
+                    }
+                }
+            });
+
+            // Delete Activity Log Item (using event delegation)
+            document.getElementById('activity-log').addEventListener('click', async (e) => {
+                if (e.target.classList.contains('delete-btn') && userId) {
+                    const activityToDelete = e.target.getAttribute('data-activity');
+                    const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/data/smartbite-data`);
+                    const docSnap = await getDoc(userDocRef);
+                    if (docSnap.exists()) {
+                        const currentLog = docSnap.data().healthData.activityLog;
+                        const updatedLog = currentLog.filter(activity => activity !== activityToDelete);
+                        
+                        await updateDoc(userDocRef, {
+                            'healthData.activityLog': updatedLog
+                        });
+                    }
+                }
+            });
+
+            // Generate Meal Plan from Gemini API
+            document.getElementById('generate-meal-plan-btn').addEventListener('click', async () => {
+                if (!userId) {
+                    showCustomModal("Please sign in to generate a meal plan.");
+                    return;
+                }
+
+                const button = document.getElementById('generate-meal-plan-btn');
+                const buttonText = document.getElementById('generate-meal-plan-text');
+                const spinner = document.getElementById('generate-meal-plan-spinner');
+
+                // Show loading state
+                buttonText.textContent = "Generating...";
+                spinner.classList.remove('hidden');
+                button.disabled = true;
+
+                try {
+                    // Fetch user's data to get pantry items and diet profile
+                    const userDocRef = doc(db, `artifacts/${appId}/users/${userId}/data/smartbite-data`);
+                    const docSnap = await getDoc(userDocRef);
+                    const userData = docSnap.data();
+                    const pantryItems = userData.groceryData.pantry.join(', ');
+                    const dietProfile = userData.dietProfile;
+
+                    const prompt = `Generate a 7-day meal plan. The user has the following items in their pantry: ${pantryItems}. Their dietary preferences are: ${dietProfile.preferences}. Dietary restrictions: ${dietProfile.restrictions}. The output must be a JSON array of objects, where each object has a 'day' (e.g., "Monday") and a 'meal' (e.g., "Grilled salmon with asparagus") property.`;
+
+                    const chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
+                    const payload = {
+                        contents: chatHistory,
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        "day": { "type": "STRING" },
+                                        "meal": { "type": "STRING" }
+                                    }
+                                }
+                            }
+                        }
+                    };
+
+                    const apiKey = "";
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                    const response = await fetchWithExponentialBackoff(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API call failed with status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.candidates && result.candidates.length > 0 &&
+                        result.candidates[0].content && result.candidates[0].content.parts &&
+                        result.candidates[0].content.parts.length > 0) {
+                        const json = result.candidates[0].content.parts[0].text;
+                        const newMealPlan = JSON.parse(json);
+                        
+                        await updateDoc(userDocRef, {
+                            mealPlanner: newMealPlan
+                        });
+                        showCustomModal("Successfully generated a new meal plan!");
+                    } else {
+                        throw new Error("Invalid response from API.");
+                    }
+
+                } catch (error) {
+                    console.error("Error generating meal plan:", error);
+                    showCustomModal("Failed to generate a meal plan. Please try again later.");
+                } finally {
+                    // Hide loading state
+                    buttonText.textContent = "Generate New Plan";
+                    spinner.classList.add('hidden');
+                    button.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

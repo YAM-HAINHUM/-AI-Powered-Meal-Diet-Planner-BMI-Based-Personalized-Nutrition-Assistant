@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartBite{% endblock %} - Your Health, Simplified</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; --color-sage-green: #8FBC8F; --color-beige: #F5F5DC; --color-off-white: #FCFCF4; --color-dark-grey: #36454F; --color-darker-sage-green: #7B9F7B; --color-dark-beige: #E0D8C4; }
+        .bg-sage-green { background-color: var(--color-sage-green); } .bg-beige { background-color: var(--color-beige); } .bg-off-white { background-color: var(--color-off-white); }
+        .text-dark-grey { color: var(--color-dark-grey); } .text-sage-green { color: var(--color-sage-green); } .border-sage-green { border-color: var(--color-sage-green); }
+        .hover\:bg-sage-green-dark:hover { background-color: var(--color-darker-sage-green); } .hover\:text-sage-green-dark:hover { color: var(--color-darker-sage-green); }
+        .mobile-menu { display: none; } .mobile-menu.active { display: flex; }
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            color: var(--color-dark-grey);
+            background-color: var(--color-off-white);
+            transition: border-color 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--color-sage-green);
+            box-shadow: 0 0 0 2px rgba(143, 188, 143, 0.3);
+        }
+        .error-border { border-color: #ef4444; }
+    </style>
+</head>
+<body class="bg-beige text-dark-grey min-h-screen flex flex-col">
+    <header class="bg-off-white shadow-md py-4 sticky top-0 z-50 rounded-b-lg">
+        <div class="container mx-auto px-4 flex justify-between items-center relative">
+            <a href="{{ url_for('index') }}" class="flex items-center">
+                <span class="text-3xl font-bold text-sage-green">SmartBite</span>
+            </a>
+            <nav class="hidden md:flex items-center space-x-6">
+                {% if session.user_id %}
+                    <a href="{{ url_for('dashboard') }}" class="text-lg hover:text-sage-green">Dashboard</a>
+                    <a href="{{ url_for('dietplan') }}" class="text-lg hover:text-sage-green">Diet Plan</a>
+                    <a href="{{ url_for('grocery') }}" class="text-lg hover:text-sage-green">Grocery List</a>
+                {% endif %}
+            </nav>
+            <div class="hidden md:flex space-x-4">
+                {% if session.user_id %}
+                    <a href="{{ url_for('logout') }}" class="border border-sage-green text-sage-green px-6 py-2 rounded-full hover:bg-sage-green hover:text-white transition-colors">Sign Out</a>
+                {% else %}
+                    <a href="{{ url_for('signup') }}" class="bg-sage-green text-white px-6 py-2 rounded-full hover:bg-sage-green-dark">Sign Up</a>
+                    <a href="{{ url_for('login') }}" class="border border-sage-green text-sage-green px-6 py-2 rounded-full hover:bg-sage-green hover:text-white">Sign In</a>
+                {% endif %}
+            </div>
+            <button id="mobile-menu-button" class="md:hidden text-dark-grey"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg></button>
+            <div id="mobile-menu" class="mobile-menu absolute top-full right-0 mt-2 w-48 bg-off-white rounded-md shadow-lg p-2 flex-col space-y-2">
+                 {% if session.user_id %}
+                    <a href="{{ url_for('dashboard') }}" class="block px-4 py-2 hover:bg-beige rounded-md">Dashboard</a>
+                    <a href="{{ url_for('dietplan') }}" class="block px-4 py-2 hover:bg-beige rounded-md">Diet Plan</a>
+                    <a href="{{ url_for('grocery') }}" class="block px-4 py-2 hover:bg-beige rounded-md">Grocery List</a>
+                    <a href="{{ url_for('logout') }}" class="block px-4 py-2 hover:bg-beige rounded-md">Sign Out</a>
+                {% else %}
+                    <a href="{{ url_for('signup') }}" class="block px-4 py-2 hover:bg-beige rounded-md">Sign Up</a>
+                    <a href="{{ url_for('login') }}" class="block px-4 py-2 hover:bg-beige rounded-md">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-4 mb-4 rounded-md {{ 'bg-red-100 text-red-700' if category == 'error' else 'bg-green-100 text-green-700' if category == 'success' else 'bg-blue-100 text-blue-700' }}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-dark-grey text-off-white py-6 mt-auto rounded-t-lg">
+        <div class="container mx-auto px-4 text-center"><p>&copy; 2025 SmartBite. All rights reserved.</p></div>
+    </footer>
+
+    <script>
+        document.getElementById('mobile-menu-button').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('active');
+        });
+    </script>
+</body>
+</html>
